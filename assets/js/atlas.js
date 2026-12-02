@@ -1,4 +1,4 @@
-import { createBlowupRenderer } from './atlas-webgl.js?v=20261202-frames';
+import { createBlowupRenderer } from './atlas-webgl.js?v=20261202-opaque';
 
 const G = window.AtlasGeometry;
 const $ = id => document.getElementById(id);

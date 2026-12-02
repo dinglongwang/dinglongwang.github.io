@@ -8,9 +8,11 @@ import * as THREE from './vendor/three.module.min.js';
  * The two saddles are charts, not a claimed global embedding of Bl(RP²).
  */
 export function createBlowupRenderer(host, onCameraChange = () => {}) {
-  const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' });
+  // The scene fills a solid paper background; keep the canvas opaque so the
+  // browser does not need to composite a transparent WebGL drawing buffer.
+  const renderer = new THREE.WebGLRenderer({ alpha: false, antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  renderer.setClearColor(0xf7f6f2, 0);
+  renderer.setClearColor(0xf7f6f2, 1);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.2;
