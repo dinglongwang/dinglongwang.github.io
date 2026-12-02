@@ -6,7 +6,16 @@
 /* Let the illustration fade into the page instead of meeting a hard frame. */
 .geometry-home .masthead{border-bottom:0}
 .geometry-home .site-colophon{border-top:0}
-.geometry-home .scene canvas{
-  -webkit-mask-image:linear-gradient(to bottom,transparent 0,rgba(0,0,0,.2) 18px,#000 72px,#000 calc(100% - 72px),rgba(0,0,0,.2) calc(100% - 18px),transparent 100%);
-  mask-image:linear-gradient(to bottom,transparent 0,rgba(0,0,0,.2) 18px,#000 72px,#000 calc(100% - 72px),rgba(0,0,0,.2) calc(100% - 18px),transparent 100%);
+/* Static edge strips avoid masking the entire animated WebGL canvas. */
+.geometry-home .scene::before,
+.geometry-home .scene::after{
+  content:"";position:absolute;left:0;right:0;height:72px;z-index:2;pointer-events:none;
+}
+.geometry-home .scene::before{
+  top:0;
+  background:linear-gradient(to bottom,#f7f6f2 0,rgba(247,246,242,.8) 18px,rgba(247,246,242,0) 72px);
+}
+.geometry-home .scene::after{
+  bottom:0;
+  background:linear-gradient(to top,#f7f6f2 0,rgba(247,246,242,.8) 18px,rgba(247,246,242,0) 72px);
 }
