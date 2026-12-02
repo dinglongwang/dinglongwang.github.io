@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="{{ '/assets/css/site.css' | relative_url }}">
   <link rel="stylesheet" href="{{ '/assets/css/atlas.css' | relative_url }}">
   <script defer src="{{ '/assets/js/atlas-geometry.js' | relative_url }}"></script>
-  <script type="module" src="{{ '/assets/js/atlas.js' | relative_url }}"></script>
+  <script type="module" src="{{ '/assets/js/atlas.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
 </head>
 <body class="geometry-home">
   <a class="skip-link" href="#main">Skip to content</a>
@@ -21,7 +21,7 @@
       </div>
       <div id="scene" class="scene">
         <canvas id="surface" aria-label="A research curve with About inside the loop and AI Safety at its crossing." role="img"></canvas>
-        <div class="scene-labels">
+        <div id="scene-labels" class="scene-labels" hidden>
           <button id="about-patch" class="surface-patch about-patch" data-open="about">About</button>
           <button id="research-label" class="curve-label" data-open="research">Research</button>
           <a id="singularity-label" class="singularity-label" href="{{ '/ai-safety/' | relative_url }}" target="_blank" rel="noopener noreferrer" aria-label="AI Safety (opens in a new tab)" title="Reveal the surface, then click again to open AI Safety">AI Safety<span class="safety-link-cue" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13 13 3M4 3h9v9"/></svg></span></a>
@@ -41,6 +41,6 @@
   <template id="content-math"><a class="article-link" href="{{ '/seminars/gestalten/' | relative_url }}"><span class="eyebrow">SEMINAR</span><h3>Gestalten</h3><p>Categorical foundations, examples, and connections to sheaves and geometry.</p></a><h3 class="list-heading">Notes</h3><ul class="notes-list">{% for post in site.posts limit:4 %}<li><a href="{{ post.url | relative_url }}">{{ post.title | strip | escape }}</a></li>{% endfor %}</ul><a class="text-link" href="{{ '/blog/' | relative_url }}">All notes</a></template>
   <template id="content-safety"><p class="lead">Working toward a resolution.</p><button class="article-link topic-button" data-open="slt"><h3>Singular learning theory</h3><p>The geometry of singularities and the study of learning.</p></button></template>
   <template id="content-slt"><p>Resolution gives local coordinates in which a singular loss and its integration measure can be analyzed. Move the point below to see two coordinate descriptions of the same point on the lifted curve.</p><label class="slider-label" for="point-slider">Position <output id="point-value">1.20</output></label><input id="point-slider" type="range" min="0.6" max="1.4" step="0.01" value="1.2"><div class="coordinate-grid"><div class="coordinate-card"><span>(x, u)</span><strong id="coord-x-value"></strong><small>π(x, u) = (x, ux)</small></div><div class="coordinate-card"><span>(v, y)</span><strong id="coord-y-value"></strong><small>π(v, y) = (vy, y)</small></div></div><p class="coordinate-result">Downstairs: <output id="base-value"></output></p><p class="math-note">On the overlap, v = 1/u and y = ux.</p><a class="text-link" href="https://sites.google.com/view/sumiowatanabe/home/singular-learning-theory">Sumio Watanabe’s introduction</a></template>
-  <noscript><section class="no-script"><h2>About</h2><p>I am a mathematics Ph.D. student at Northwestern University, advised by <a href="https://antieau.github.io/">Benjamin Antieau</a>. Besides math, I enjoy playing piano, pingpong, and prompt-engineering.</p><p><a href="{{ '/files/' | relative_url }}">Research</a> · <a href="{{ '/blog/' | relative_url }}">Notes</a> · <a href="{{ '/seminars/' | relative_url }}">Seminars</a></p></section></noscript>
+  <noscript><section class="no-script"><h2>About</h2><p>I am a mathematics Ph.D. student at Northwestern University, advised by <a href="https://antieau.github.io/">Benjamin Antieau</a>. Besides math, I enjoy playing piano, pingpong, and prompt-engineering.</p><p><a href="{{ '/files/' | relative_url }}">Research</a> · <a href="{{ '/blog/' | relative_url }}">Notes</a> · <a href="{{ '/seminars/' | relative_url }}">Seminars</a> · <a href="{{ '/ai-safety/' | relative_url }}">AI Safety</a></p></section></noscript>
 </body>
 </html>

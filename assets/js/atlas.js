@@ -3,7 +3,7 @@ import { createBlowupRenderer } from './atlas-webgl.js';
 const G = window.AtlasGeometry;
 const $ = id => document.getElementById(id);
 const scene = $('scene'), canvas = $('surface'), ctx = canvas.getContext('2d');
-const dialog = $('chart-dialog'), cameraButton = $('resolve-control');
+const dialog = $('chart-dialog'), cameraButton = $('resolve-control'), sceneLabels = $('scene-labels');
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
 const state = {progress:0, target:0, w:1, h:1, frame:0};
 const clamp = (x,a,b) => Math.max(a,Math.min(b,x));
@@ -28,6 +28,8 @@ function drawLabels() {
   const origin=webgl?webgl.projectExceptional(0):affine(0,0);
   $('singularity-label').style.transformOrigin='0 50%';
   $('singularity-label').style.transform=`translate(${origin.x+17*scale}px,${origin.y}px) translateY(-50%) scale(${scale})`;
+  // Reveal all labels together only after their first positions are ready.
+  if(sceneLabels.hidden)sceneLabels.hidden=false;
 }
 function drawFallback() {
   ctx.clearRect(0,0,state.w,state.h);
