@@ -49,7 +49,7 @@ export function createBlowupRenderer(host, onCameraChange = () => {}) {
   const planeMaterial = new THREE.MeshStandardMaterial({ color: 0xf2f1ed, roughness: .95, transparent: true, opacity: .78, side: THREE.DoubleSide });
   const baseCurveMaterial = new THREE.MeshStandardMaterial({ color: 0x535b69, roughness: .5, transparent: true, opacity: .68 });
 
-  let width = 1, height = 1, progress = 0, chart = 'x', sample = null;
+  let width = 0, height = 0, progress = 0, chart = 'x', sample = null;
   let orbitYaw = 0, orbitPitch = 0, orbitDistance = 1;
   let drag = null, disposed = false, geometryDirty = true;
   const callbacks = [];
@@ -250,7 +250,8 @@ export function createBlowupRenderer(host, onCameraChange = () => {}) {
     progress=clamp(p,0,1);
     // The construction exists in full from the first frame. The reveal changes
     // only the camera; no vertex, material, opacity, or layer is animated.
-    canvas.style.cursor=progress>.98?'grab':'default';
+    const cursor=drag?'grabbing':progress>.98?'grab':'default';
+    if(canvas.style.cursor!==cursor)canvas.style.cursor=cursor;
     if(geometryDirty){updateGeometry();geometryDirty=false;}
     updateSample();updateCamera();flatMarkers.forEach(marker=>marker.quaternion.copy(camera.quaternion));renderer.render(scene,camera);
   }
@@ -265,8 +266,11 @@ export function createBlowupRenderer(host, onCameraChange = () => {}) {
     const u=chart==='x'?Math.tan(theta):1/Math.tan(theta),v=chart==='x'?x:y;
     return projectVector(displaced(u,v));
   }
-  function resize(w,h){width=Math.max(1,w);height=Math.max(1,h);renderer.setSize(width,height,false);render();}
-  function refresh(){render();onCameraChange();}
+  function resize(w,h){
+    if(!Number.isFinite(w)||!Number.isFinite(h)||w<=0||h<=0||(w===width&&h===height))return;
+    width=w;height=h;renderer.setSize(width,height,false);
+  }
+  function refresh(){onCameraChange();}
   function pointerDown(e){if(progress<.98||e.button!==0)return;drag={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId);canvas.style.cursor='grabbing';}
   function pointerMove(e){if(!drag)return;orbitYaw+=(e.clientX-drag.x)*.006;orbitPitch=clamp(orbitPitch+(e.clientY-drag.y)*.0045,-.16,.72);drag={x:e.clientX,y:e.clientY};refresh();}
   function pointerUp(){drag=null;canvas.style.cursor='grab';}
@@ -281,7 +285,7 @@ export function createBlowupRenderer(host, onCameraChange = () => {}) {
     projectSurface:(u,v)=>projectVector(displaced(u,v)),
     projectExceptional:u=>projectVector(displaced(u,0)),
     setSample(t){sample=t;updateSample();},
-    setChart(value){if(!['x','y'].includes(value))return;chart=value;geometryDirty=true;render();},
+    setChart(value){if(!['x','y'].includes(value))return;chart=value;geometryDirty=true;refresh();},
     reset(){orbitYaw=0;orbitPitch=0;orbitDistance=1;refresh();},
     dispose
   };

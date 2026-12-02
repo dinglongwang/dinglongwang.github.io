@@ -1,13 +1,13 @@
-import { createBlowupRenderer } from './atlas-webgl.js';
+import { createBlowupRenderer } from './atlas-webgl.js?v=20261202-frames';
 
 const G = window.AtlasGeometry;
 const $ = id => document.getElementById(id);
 const scene = $('scene'), canvas = $('surface'), ctx = canvas.getContext('2d');
 const dialog = $('chart-dialog'), cameraButton = $('resolve-control'), sceneLabels = $('scene-labels');
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
-const state = {progress:0, target:0, w:1, h:1, frame:0};
+const state = {progress:0, target:0, w:0, h:0, frame:0};
 const clamp = (x,a,b) => Math.max(a,Math.min(b,x));
-let webgl = null, animation = 0, opener = null;
+let webgl = null, transition = null, opener = null, safetyReady = null;
 try { webgl = createBlowupRenderer(scene, invalidate); }
 catch(error) { console.warn('WebGL unavailable; showing the curve.',error); cameraButton.hidden=true; }
 
@@ -22,10 +22,15 @@ function drawLabels() {
   const originalUnit=affine(1,0).x-affine(0,0).x;
   const unit=webgl?Math.hypot(webgl.projectBase(1,0).x-webgl.projectBase(0,0).x,webgl.projectBase(1,0).y-webgl.projectBase(0,0).y):originalUnit;
   const scale=clamp(unit/originalUnit,.5,1);
-  place('about-patch',webgl?webgl.projectSurface(0,-.62):affine(-.62,0),0,0,scale);
+  const about=webgl?webgl.projectSurface(0,-.62):affine(-.62,0);
   const l=G.lift(-.57),c=G.curve(-.57);
-  place('research-label',webgl?webgl.project(l.theta,l.r):affine(c.x,c.y),45*scale,-30*scale,scale);
+  const research=webgl?webgl.project(l.theta,l.r):affine(c.x,c.y);
   const origin=webgl?webgl.projectExceptional(0):affine(0,0);
+  if(![scale,about.x,about.y,research.x,research.y,origin.x,origin.y].every(Number.isFinite)){
+    sceneLabels.hidden=true;return;
+  }
+  place('about-patch',about,0,0,scale);
+  place('research-label',research,45*scale,-30*scale,scale);
   $('singularity-label').style.transformOrigin='0 50%';
   $('singularity-label').style.transform=`translate(${origin.x+17*scale}px,${origin.y}px) translateY(-50%) scale(${scale})`;
   // Reveal all labels together only after their first positions are ready.
@@ -42,10 +47,27 @@ function drawFallback() {
   ctx.strokeStyle='#b75643';ctx.lineWidth=2;ctx.stroke();
   ctx.beginPath();ctx.arc(center.x,center.y,4,0,Math.PI*2);ctx.fillStyle='#244fdf';ctx.fill();
 }
-function draw(){if(webgl)webgl.render(state.progress);else drawFallback();drawLabels();}
-function invalidate(){if(!state.frame)state.frame=requestAnimationFrame(()=>{state.frame=0;draw();});}
+function draw(now){
+  if(!(state.w>0&&state.h>0))return;
+  if(transition){
+    const {from,to,start,duration}=transition;
+    const t=duration?clamp((now-start)/duration,0,1):1;
+    state.progress=t===1?to:from+(to-from)*t;
+    if(t===1)transition=null;
+  }
+  if(webgl)webgl.render(state.progress);else drawFallback();
+  drawLabels();describeSafetyLink();
+  if(transition)invalidate();
+}
+// Camera animation, resizing and pointer input share one draw per frame.
+function invalidate(){if(!state.frame)state.frame=requestAnimationFrame(now=>{state.frame=0;draw(now);});}
 function resize(){
-  const rect=scene.getBoundingClientRect();state.w=rect.width;state.h=rect.height;
+  const {width,height}=scene.getBoundingClientRect();
+  if(!Number.isFinite(width)||!Number.isFinite(height)||width<=0||height<=0){
+    state.w=state.h=0;sceneLabels.hidden=true;return;
+  }
+  if(width===state.w&&height===state.h)return;
+  state.w=width;state.h=height;
   if(webgl){canvas.hidden=true;webgl.resize(state.w,state.h);}
   else{const dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(state.w*dpr);canvas.height=Math.round(state.h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);}
   invalidate();
@@ -53,18 +75,19 @@ function resize(){
 new ResizeObserver(resize).observe(scene);
 function changePerspective(value){
   if(!webgl)return;
-  state.target=value?1:0;cancelAnimationFrame(animation);describeSafetyLink();
-  const from=state.progress,start=performance.now(),duration=reduced.matches?0:2800;
+  state.target=value?1:0;describeSafetyLink();
+  transition={from:state.progress,to:state.target,start:performance.now(),duration:reduced.matches?0:2800};
   const label=value?'Return to front view':'Change perspective';
   cameraButton.setAttribute('aria-pressed',String(value));cameraButton.setAttribute('aria-label',label);cameraButton.title=label;
   $('view-announcement').textContent=value?'Perspective view. Drag or use arrow keys to rotate. Control and scroll to zoom.':'Front view.';
-  function tick(now){const t=duration?clamp((now-start)/duration,0,1):1;state.progress=t===1?state.target:from+(state.target-from)*t;draw();describeSafetyLink();if(t<1)animation=requestAnimationFrame(tick);}
-  animation=requestAnimationFrame(tick);
+  invalidate();
 }
 cameraButton.addEventListener('click',()=>changePerspective(!state.target));
 const safetyLink=$('singularity-label');
 function describeSafetyLink(){
   const ready=!webgl||(state.target===1&&state.progress===1);
+  if(ready===safetyReady)return;
+  safetyReady=ready;
   safetyLink.classList.toggle('is-link-ready',ready);
   safetyLink.setAttribute('aria-label',ready?'AI Safety (opens in a new tab)':'AI Safety (reveal the surface)');
   safetyLink.title=ready?'Open AI Safety in a new tab':'Reveal the surface, then click again to open AI Safety';
