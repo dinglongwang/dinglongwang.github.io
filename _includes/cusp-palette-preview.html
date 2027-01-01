@@ -1,0 +1,260 @@
+<script>
+(() => {
+  'use strict';
+  if (!['127.0.0.1', 'localhost', '::1', '[::1]'].includes(location.hostname)) return;
+  const params = new URLSearchParams(location.search);
+  if (params.get('palette') !== 'pick') return;
+  const key = 'learning-at-a-cusp.preview.v1';
+  const names = ['paper','ink','heading','link','curve','exceptional'];
+  const safe = s => typeof s === 'string' && /^#[0-9a-f]{6}$/i.test(s);
+  function saved() {
+    try {
+      const item = JSON.parse(localStorage.getItem(key));
+      if (Array.isArray(item?.colors) && item.colors.length===6 && item.colors.every(safe)) return item;
+    } catch {}
+    return null;
+  }
+  const extra = document.createElement('style');
+  extra.textContent = [
+    'body[data-local-colors]{--blue:var(--curve);--red:var(--exceptional)}',
+    'body[data-local-colors] .reading-main :is(.post-title,h2,h3){color:var(--heading)}',
+    'body[data-local-colors] .reading-main th{background:var(--table-head)}',
+    'body[data-local-colors] .reading-main tr:nth-child(even){background:var(--stripe)}',
+    'body[data-local-colors] .reading-main ::selection{background:color-mix(in srgb,var(--curve) 18%,var(--paper))}',
+    'body[data-local-colors] .post-content a {color:var(--link);text-decoration:underline;text-underline-offset:.2em;text-decoration-color:color-mix(in srgb,currentColor 45%,transparent)}',
+    'body[data-local-colors] .post-content a:hover {color:var(--heading);text-decoration-color:currentColor}',
+    '@media screen and (min-width:981px){body[data-palette-open]{margin-right:318px}}',
+    '@media screen and (max-width:980px){body[data-palette-open]{padding-bottom:48dvh}}'
+  ].join('\n');
+  document.head.append(extra);
+  const body = document.body;
+  const rules = {
+    muted:'color-mix(in srgb, var(--ink) 74%, var(--paper))',
+    line:'color-mix(in srgb, var(--ink) 16%, var(--paper))',
+    axis:'color-mix(in srgb, var(--ink) 26%, var(--paper))',
+    fan:'color-mix(in srgb, var(--exceptional) 36%, var(--paper))',
+    'table-head':'color-mix(in srgb, var(--ink) 7%, var(--paper))',
+    stripe:'color-mix(in srgb, var(--ink) 3.5%, var(--paper))'
+  };
+  function apply(colors) {
+    body.toggleAttribute('data-local-colors',!!colors);
+    names.forEach((k,i)=>body.style.setProperty('--'+k,colors ? colors[i] : ''));
+    for (const [k,v] of Object.entries(rules)) body.style.setProperty('--'+k,colors ? v : '');
+  }
+  const presets=[["墨黑","FFFFFF","1E1E1F","171719","3E454A","23262A","64686E"],
+    ["雾蓝","F7F9FA","262D34","222D3C","355673","2E5D84","735B67"],
+    ["藏蓝朱砂","FCFBF7","252627","172B43","2B5276","184E7C","B23E2B"],
+    ["米白酒红","FBF7F0","302924","3A2B28","843548","842E41","486457"],
+    ["松绿","F6F7F1","242C26","1D352A","375B42","245E48","90542A"],
+    ["紫灰","FBFAFC","292733","343043","594E85","5F5091","986246"],
+    ["靛蓝赭石","FAFAF8","242A36","202F50","375899","375899","955613"],
+    ["梅紫青玉","FCF8F5","30282D","4D2D44","803E65","803E65","156C63"],
+    ["青墨陶土","FAF9F5","232B2B","153A3A","066869","066869","AA4828"],
+    ["博客原版","F7F6F2","252824","252824","244FDF","244FDF","B75643"],
+    ["石墨夜","1D1F23","E6E6E5","FAF9F6","B7D1EB","8FBEDD","F0AB8D"],
+    ["深海夜","111F2C","D5E0E9","E8F0F8","A9CFF7","81DDCE","F1C180"]];
+  const fields=['纸面','正文','标题','引用与链接','曲线','例外曲线'];
+  const code = i => String(i+1).padStart(2,'0');
+  const fresh = i => presets[i].slice(1).map(hex=>'#'+hex);
+  const host = document.createElement('aside');
+  host.setAttribute('aria-label','本地配色预览');
+  host.lang = 'zh-CN';
+  body.append(host);
+  const ui = host.attachShadow({mode:'open'});
+  ui.innerHTML = `<style>
+:host {
+  all: initial;
+  position: fixed;
+  z-index: 10000;
+  top: 0; bottom: 0; right: 0;
+  width: 318px;
+  background: #f8f8f7;
+  color: #202223;
+  border-left: 1px solid #dedfdd;
+  font: 14px/1.4 "Segoe UI", "Microsoft YaHei UI", sans-serif;
+  color-scheme: light;
+}
+*, *::before, *::after { box-sizing: border-box; }
+button, input { font: inherit; color: inherit; }
+button {
+  border: 0; padding: 0; background: transparent;
+  cursor: pointer; touch-action: manipulation;
+}
+button:hover { color: #101213; }
+button:focus-visible, input:focus-visible { outline: 2px solid #49799f; outline-offset: 2px; }
+nav { display: flex; margin: 2px 0 13px; border-bottom: 1px solid #dddeda; }
+nav button { flex: 1; min-height: 33px; color: #5f6262; font-size: 13px; }
+nav button[aria-current=true] { color: #16181b; box-shadow: inset 0 -2px #252827; font-weight: 600; }
+.wrap { display: flex; flex-direction: column; height: 100%; }
+.scroll { padding: 0 18px 16px; overflow: auto; flex: 1; scrollbar-width: thin; }
+header, .row { display: flex; align-items: center; justify-content: space-between; }
+header { padding: 13px 15px 2px 18px; }
+h2, h3 { margin: 0; line-height: 1.5; font-weight: 600; }
+h2 { font-size: 18px; letter-spacing: .2px; }
+h3 { font-size: 13px; }
+#close { font: 23px/1 Arial, sans-serif; width: 32px; height: 32px; border-radius: 6px; color: #646866; }
+#close:hover, .minor:hover { background: #eaece8; }
+#show { display: none; }
+:host([collapsed]) { width: auto; height: auto; bottom: 15px; right: 15px; top: auto; left: auto; background: transparent; border: none; }
+:host([collapsed]) .wrap { display: none; }
+:host([collapsed]) #show { display: flex; align-items: center; gap: 10px; padding: 10px 14px; background: #fff; border:1px solid #d3d4d1; box-shadow: 0 2px 10px #0001; border-radius: 20px; }
+#dot { width: 13px; height: 13px; border-radius: 50%; }
+#list, #fields { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.choice {
+  border-radius: 7px; border: 1px solid #d8dad8; padding: 6px 8px 8px;
+  background: #fff; text-align: left; transition: border-color .12s;
+}
+.choice:hover { border-color: #8a918f; }
+.choice[aria-pressed=true] { border-color: #222524; box-shadow: 0 0 0 1px #222524; }
+.choice .name { display: flex; align-items: center; gap: 7px; font-size: 12px; min-height: 19px; }
+.choice .num { font: 11px Consolas, monospace; color: #686c6a; }
+.choice[aria-pressed=true] .name::after { content: "✓"; margin-left: auto; font: bold 13px Arial; }
+.paint { display: flex; border-radius: 3px; overflow: hidden; margin-top: 4px; position: relative; }
+.paint::after { content: ""; position: absolute; inset: 0; border-radius: 3px; box-shadow: inset 0 0 0 1px #00000010; }
+.paint i { flex: 1; height: 16px; }
+.paint i:first-child { flex: 1.5; }
+.row { margin: 16px 0 9px; }
+.minor { font-size: 12px; border-radius: 3px; padding: 3px 6px; color: #5a6260; }
+#fields { gap: 8px 9px; }
+.field { display: flex; align-items: center; gap: 7px; }
+.field label { display: block; font-size: 11px; color: #565e5a; }
+input[type=color] { width: 31px; height: 31px; padding: 0; border: 1px solid #caccce; border-radius: 6px; background: #fff; cursor:pointer; overflow: hidden; flex-shrink: 0; }
+input[type=color]::-webkit-color-swatch-wrapper { padding: 0; }
+input[type=color]::-webkit-color-swatch { border: 0; }
+input[type=text] { display:block; background: transparent; border: none; border-radius: 2px; font: 12px/17px Consolas,monospace; padding: 0; width: 71px; }
+input[type=text]:focus { background: #fff; }
+footer { padding: 11px 18px 14px; border-top: 1px solid #dedfdd; background: #fff; }
+footer .row { margin: 0; gap: 10px; }
+footer .row button { min-height: 36px; padding: 5px 12px; border-radius: 6px; font-size: 13px; }
+#save { background: #242828; color: #fff; flex: 1; }
+#save:hover { background: #414443; }
+#copy { border: 1px solid #d5d9d6; }
+#message { min-height: 16px; line-height: 16px; text-align: center; font-size: 11px; margin-top: 7px; color: #5a605c; }
+@media(max-width: 980px) {
+  :host { width: 100%; height: 48dvh; top: auto; left: 0; border: 0; border-top: 1px solid #d5d9d6; }
+  header { padding: 6px 14px 3px; }
+  nav { position: sticky; top: 0; background: #f8f8f7; margin-top: 0; z-index: 1; }
+  #list, #fields { grid-template-columns: repeat(auto-fit, minmax(122px,1fr)); }
+  footer { padding: 8px 16px; }
+}
+@media print { :host { display: none; } }</style>
+<button id="show" type="button"><span id="dot"></span>配色</button>
+<div class="wrap">
+  <header><h2>配色预览</h2><button type="button" id="close" aria-label="收起配色面板" title="收起面板">×</button></header>
+  <div class="scroll">
+    <nav aria-label="预览位置">
+      <button data-to="preliminaries-on-algebraic-geometry">正文</button>
+      <button data-to="blowup-1">吹起</button>
+      <button data-to="nodal-cubic">节点</button>
+      <button data-to="top">篇首</button>
+    </nav>
+    <div id="list" role="group" aria-label="选择配色"></div>
+    <div class="row"><h3>微调颜色</h3><button class="minor" id="undo">还原本组</button></div>
+    <div id="fields"></div>
+  </div>
+  <footer>
+    <div class="row"><button type="button" id="copy">复制色值</button><button type="button" id="save">记住这组配色</button></div>
+    <div id="message" role="status">仅限本机预览，不会发布</div>
+  </footer>
+</div>`;
+  const get = id => ui.getElementById(id);
+  const message = text => { get('message').textContent=text; };
+  let index, colors;
+  const choices = presets.map(([name],i)=>{
+    const row = fresh(i);
+    const button = document.createElement('button');
+    button.className = 'choice';
+    button.setAttribute('aria-label',code(i)+' '+name);
+    button.innerHTML = '<span class="name"><span class="num">'+code(i)+'</span>'+name+'</span>'+
+      '<span class="paint">'+[0,1,4,5].map(j=>'<i style="background:'+row[j]+'"></i>').join('')+'</span>';
+    button.onclick=()=>choose(i);
+    get('list').append(button);
+    return button;
+  });
+  const inputs = fields.map((name,i)=>{
+    const pair=document.createElement('div');
+    pair.className='field';
+    pair.innerHTML='<input type="color" aria-label="'+name+'颜色"><div><label for="hex'+i+'">'+name+
+      '</label><input type="text" id="hex'+i+'" aria-label="'+name+'色值" spellcheck="false" maxlength="7"></div>';
+    get('fields').append(pair);
+    const [chip,hex]=pair.querySelectorAll('input');
+    const set = v => {
+      colors[i]=v.toUpperCase();
+      paint();
+    };
+    chip.oninput=()=>{set(chip.value);hex.value=colors[i];};
+    hex.oninput=()=>{
+      const x='#'+hex.value.trim().replace(/^#/,'');
+      if (safe(x)) { set(x);chip.value=x; }
+    };
+    hex.onfocus=()=>hex.select();
+    hex.onblur=()=>{hex.value=colors[i]};
+    hex.onkeydown=e=>{if(e.key==='Enter')hex.blur()};
+    return {chip,hex};
+  });
+  function paint() {
+    apply(colors);
+    get('dot').style.background=colors[4];
+    const adjusted=fresh(index).some((v,i)=>v!==colors[i]);
+    const url = new URL(location.href);
+    url.searchParams.set('tone',code(index));
+    if(adjusted) url.searchParams.set('colors',colors.map(h=>h.slice(1)).join('-'));
+    else url.searchParams.delete('colors');
+    history.replaceState(null,'',url);
+    const isSaved=colors.join()===saved()?.colors.join();
+    message((isSaved?'本机已记住':'正在预览')+' '+code(index)+' '+presets[index][0]+(adjusted?' · 自定义':''));
+  }
+  function choose(i,custom) {
+    index=i;
+    colors=custom ? custom.slice() : fresh(i);
+    choices.forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));
+    inputs.forEach(({chip,hex},j)=>{chip.value=colors[j];hex.value=colors[j]});
+    paint();
+  }
+  get('undo').onclick=()=>choose(index);
+  get('copy').onclick=async()=>{
+    const value=fields.map((key,i)=>key+' '+colors[i]).join('\n');
+    try {await navigator.clipboard.writeText(value);message('已复制六个色值');}
+    catch {message('可在色值框中选中并复制');}
+  };
+  get('save').onclick=()=>{
+    try {
+      localStorage.setItem(key,JSON.stringify({index,colors}));
+      message('已记住 · 只用于本机配色预览');
+    } catch { message('无法保存，可复制色值或保留此链接'); }
+  };
+  function collapse(hide) {
+    host.toggleAttribute('collapsed',hide);
+    body.toggleAttribute('data-palette-open',!hide);
+    if (hide && ui.activeElement) get('show').focus({preventScroll:true});
+  }
+  // A deliberate site-wide switch should take precedence over a trial palette.
+  window.addEventListener('site-theme-change',()=>{
+    apply(null);
+    collapse(true);
+  });
+  get('show').onclick=()=>{collapse(false);paint();};
+  get('close').onclick=()=>collapse(true);
+  const nav = [...ui.querySelectorAll('nav button')];
+  function markSection() {
+    nav.forEach(b=>b.setAttribute('aria-current',String(b.dataset.to===(location.hash.slice(1)||'top'))));
+  }
+  nav.forEach(b=>b.onclick=()=>{
+    const id=b.dataset.to;
+    const url=new URL(location.href);
+    url.hash=id==='top' ? '' : id;
+    history.replaceState(null,'',url);
+    if(id==='top') window.scrollTo(0,0);
+    else document.getElementById(id)?.scrollIntoView({block:'start'});
+    markSection();
+  });
+  const chosen=saved();
+  const preferred=params.has('tone') ? Number(params.get('tone'))-1 : chosen?.index;
+  const requested=params.get('colors')?.split('-').map(k=>'#'+k.toUpperCase());
+  const custom=requested?.length===6 && requested.every(safe) ? requested :
+    !params.has('tone') && !params.has('colors') ? chosen?.colors : null;
+  collapse(false);
+  choose(Number.isInteger(preferred) && presets[preferred] ? preferred : 0,custom);
+  markSection();
+})();
+</script>

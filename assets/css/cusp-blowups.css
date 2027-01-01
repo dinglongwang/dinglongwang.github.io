@@ -111,3 +111,64 @@
 .cusp-blowup[data-view="curve"] { --accent: var(--blue); }
 .cusp-blowup .tools button { color: var(--accent); }
 @media print { .cusp-blowup .modes:not([hidden]) { display: none; } }
+
+#network-fits .fit-comparison {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(246px, 38%);
+  gap: 4%;
+  align-items: center;
+  margin: 20px 0;
+}
+#network-fits .unit { color: var(--blue); }
+#network-fits .silent { color: var(--muted); }
+#network-fits .silent path { stroke-dasharray: 4 5; }
+#network-fits .silent .weight-in { fill: var(--red); }
+#network-fits table {
+  display: table;
+  width: 100%;
+  margin: 0;
+  font: 17px/1.4 var(--serif);
+  font-variant-numeric: tabular-nums;
+}
+#network-fits :is(th, td) {
+  text-align: right;
+  border: 0;
+  padding: 6px 4px;
+  font-weight: normal;
+  background: transparent;
+}
+#network-fits tr { background: transparent; }
+#network-fits thead { border-bottom: 1px solid var(--line); }
+#network-fits tbody tr:last-child { border-top: 1px dashed var(--axis); color: var(--muted); }
+#network-fits td:last-child { color: var(--blue); }
+#network-fits tbody tr:last-child td:last-child { color: var(--red); }
+#network-fits .modes button { height: auto; padding: 6px 0 9px; }
+@container (max-width: 635px) {
+  #network-fits .fit-comparison { grid-template-columns: 1fr; gap: 6px; }
+  #network-fits .chart { max-width: 420px; }
+  #network-fits table { max-width: 315px; margin: auto; }
+  #network-fits :is(th, td) { padding: 3px 6px; }
+  #network-fits .modes:not([hidden]) { gap: 18px; }
+}
+.cusp-proof { margin: 12px 0 26px; }
+.cusp-proof summary { cursor: pointer; color: var(--blue); }
+.cusp-proof[open] summary { margin-bottom: 1em; }
+
+.formation .modes button { color: var(--muted); }
+.cusp-blowup.formation .modes button[aria-pressed=true] { color: var(--accent); }
+.formation .chart text { font-variant-numeric: tabular-nums; }
+.formation .chart .small { font: 17px var(--serif); }
+.formation .chart .weight { font: 18px var(--serif); }
+.formation .chart .number { font: 16px var(--mono); }
+.formation .limit { min-width: 54px; }
+.formation figcaption { min-height: 64px; }
+.formation output { width: 94px; }
+@container (max-width: 575px) {
+  .formation .modes:not([hidden]) { gap: 12px; align-items: stretch; }
+  .formation .modes button { flex: 1; font-size: 14px; height: auto; padding: 7px 0; text-wrap: balance; }
+  #cusp-fits .modes:not([hidden]) { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px 12px; }
+  .formation .chart { max-width: 365px; }
+  .formation figcaption { min-height: 84px; }
+  .formation .tools:not([hidden]) { gap: 9px; }
+  .formation output { width: 84px; }
+}

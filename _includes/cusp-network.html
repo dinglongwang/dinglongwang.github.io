@@ -1,0 +1,70 @@
+<figure class="cusp-blowup" id="network-fits" aria-label="Two fits of one four-neuron network" hidden>
+  <div class="modes" role="group" aria-label="Choose network weights">
+    <button type="button" aria-pressed="true">Fit A · coincident units</button>
+    <button type="button" aria-pressed="false">Fit B · separated units</button>
+  </div>
+  <div class="fit-comparison">
+    <svg class="chart" viewBox="0 0 420 237" role="img" text-anchor="middle" fill="var(--ink)">
+      <text x="119" y="20" fill="var(--muted)">bᵢ</text>
+      <text x="301" y="20" fill="var(--muted)">aᵢ</text>
+      {% for i in (0..3) %}
+      {% assign dy = i | times: 50 | plus: 50 %}
+      <g class="unit">
+        <path d="M35 125 L178 {{ dy }} M242 {{ dy }} L385 125" stroke="var(--axis)" stroke-width="1.6"/>
+        <rect x="178" y="{{ dy | minus: 17 }}" width="64" height="34" rx="17" stroke="currentColor" fill="var(--paper)" stroke-width="1.6"/>
+        <text class="roman" x="210" y="{{ dy | plus: 6 }}" fill="currentColor">tanh</text>
+        {% assign label_y = i | times: 32 | plus: 83 %}
+        <text class="roman weight-in" x="119" y="{{ label_y }}"></text>
+        <text class="roman weight-out" x="301" y="{{ label_y }}"></text>
+      </g>
+      {% endfor %}
+      <circle cx="35" cy="125" r="17" stroke="var(--ink)" fill="var(--paper)"/>
+      <text x="35" y="131">t</text>
+      <circle cx="385" cy="125" r="17" stroke="var(--ink)" fill="var(--paper)"/>
+      <text class="roman" x="385" y="131">Σ</text>
+    </svg>
+    <table aria-label="Predictions at the four allowed inputs and one extra input">
+      <thead><tr><th><i>t</i></th><th>tanh <i>t</i></th><th><i>F</i><sub>θ</sub>(<i>t</i>)</th></tr></thead>
+      <tbody>
+        {% for j in (1..5) %}<tr><th scope="row">{{ j }}</th><td></td><td></td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <figcaption aria-live="polite"></figcaption>
+</figure>
+<script>
+(() => {
+  const fig = document.getElementById('network-fits');
+  const buttons = fig.querySelectorAll('button');
+  // Fit B uses a = G⁻¹ (tanh j) for G[j,i] = tanh(j b[i]), j = 1,...,4.
+  const fits = [
+    {b: [1, 1, 0, 0], a: [0.5, 0.5, 1, 2]},
+    {b: [1.1, 0.88, -0.08, 0.04],
+     a: [0.5319500555257404, 0.4834354060370421, 1.0607942475820367, 1.974640111622057]}
+  ];
+  const rounded = x => String(+x.toFixed(4)).replace('-', '−');
+  function show(index) {
+    const {a, b} = fits[index];
+    buttons.forEach((button, i) => button.setAttribute('aria-pressed', i === index));
+    fig.querySelectorAll('.unit').forEach((unit, i) => {
+      unit.querySelector('.weight-in').textContent = rounded(b[i]);
+      unit.querySelector('.weight-out').textContent = rounded(a[i]);
+      unit.classList.toggle('silent', b[i] === 0);
+    });
+    fig.querySelector('svg').setAttribute('aria-label',
+      'Input weights ' + b.map(rounded).join(', ') + '. Output weights ' + a.map(rounded).join(', ') + '.');
+    fig.querySelectorAll('tbody tr').forEach((row, i) => {
+      const t = i + 1;
+      const output = a.reduce((sum, w, k) => sum + w * Math.tanh(b[k] * t), 0);
+      row.cells[1].textContent = Math.tanh(t).toFixed(5);
+      row.cells[2].textContent = output.toFixed(5);
+    });
+    fig.querySelector('figcaption').textContent = index === 0
+      ? 'The first two units split the signal equally. The other two contribute zero.'
+      : 'All four means stay the same. The prediction at the extra input 5 changes.';
+  }
+  buttons.forEach((button, i) => button.addEventListener('click', () => show(i)));
+  show(0);
+  fig.hidden = false;
+})();
+</script>

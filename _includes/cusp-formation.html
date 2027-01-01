@@ -1,0 +1,22 @@
+{% if include.part == 'pairs' %}
+  {% assign steps = 'Split units 1 and 2|Activate units 3 and 4' | split: '|' %}
+  {% assign description = 'How two pairs of neurons produce a square and a cube' %}
+{% else %}
+  {% assign steps = 'Match inputs 1–3|Balance the terms|Draw the cusp|Trace the fits' | split: '|' %}
+  {% assign description = 'From four prediction errors to a cusp of exact fits' %}
+{% endif %}
+<figure class="cusp-blowup formation" id="cusp-{{ include.part }}" data-part="{{ include.part }}" aria-label="{{ description }}" hidden>
+  <div class="modes" role="group" aria-label="Animation step">
+    {% for step in steps %}<button type="button" aria-pressed="{{ forloop.first }}">{{ step }}</button>{% endfor %}
+  </div>
+  <svg class="chart" viewBox="0 0 760 310" role="img" aria-label="{{ description }}"></svg>
+  <figcaption></figcaption>
+  <div class="tools">
+    <button type="button" class="play" aria-label="Play" title="Play">
+      <svg viewBox="0 0 20 20" aria-hidden="true" fill="currentColor"><path d="M4 2l13 8-13 8z"/></svg>
+    </button>
+    <input type="range" aria-label="Animation progress">
+    <output aria-hidden="true"></output>
+    <button type="button" class="limit">Next</button>
+  </div>
+</figure>
