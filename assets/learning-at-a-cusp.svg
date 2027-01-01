@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 176" fill="none" stroke-width="2.4" stroke-linecap="round">
+<title>Resolving the cusp by three point blowups</title>
+<path stroke="#bec8b6" stroke-width="1" d="M156 12v120M315 12v120M471 12v120"/>
+<path stroke="#55645a" d="M212 14v112M393 14v112M333 70h120M490 70h137M508 20v100M608 20v100"/>
+<path stroke="#165b9c" d="M134 18C28 122 28 18 134 122 M282 16Q142 70 282 124M343 120L443 20M558 20v100"/>
+<g fill="#165b9c"><circle cx="54.5" cy="70" r="3.6"/><circle cx="212" cy="70" r="3.6"/><circle cx="393" cy="70" r="3.6"/></g>
+<g fill="#293b34" font-family="Georgia,serif" font-size="17" text-anchor="middle">
+<text x="78" y="157">Cusp</text><text x="236" y="157">Tangency</text><text x="393" y="157">Triple point</text><text x="556" y="157">Normal crossings</text>
+<text x="193" y="30">E₁</text><text x="375" y="30">E₁</text><text x="436" y="92">E₂</text><text x="492" y="32">E₁</text><text x="624" y="32">E₂</text><text x="583" y="60">E₃</text>
+</g></svg>
