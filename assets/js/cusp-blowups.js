@@ -271,5 +271,123 @@ function mount(figure) {
     intro.observe(figure);
   }
 }
-document.querySelectorAll('figure.cusp-blowup').forEach(mount);
+
+// In the node chart, draw the same sublevel set in parameter space and
+// in two equal squares. Internal coordinates are measured in units of a.
+function mountNode(figure) {
+  const a = 1/4, scale = 138;
+  const chart = figure.querySelector('.chart'), input = figure.querySelector('input');
+  const play = figure.querySelector('.play'), output = figure.querySelector('output');
+  const grid = '#b9bfb5';
+  let mobile, frame = 0;
+  const xy = (x,y) => [39+scale*x, -scale*y];
+  // Invert x sqrt(1+x) = (u-v)/2 on the branch containing zero.
+  function original(u,v) {
+    const w = a*(u-v)/2;
+    let l = -.5, r = .5;
+    for (let j=0;j<24;j++) {
+      const x = (l+r)/2;
+      if (x*Math.sqrt(1+x)<w) l=x;
+      else r=x;
+    }
+    return xy((l+r)/2,a*(u+v)/2);
+  }
+  function polygon(points,map,filled) {
+    const pairs = points.map(p => map(...p).map(round).join(',')).join(' ');
+    return '<polygon points="'+pairs+'" '+(filled ? 'fill="'+blue+'" fill-opacity=".3"' :
+      'fill="none" stroke="'+muted+'" stroke-width="1.2" stroke-dasharray="4 4"')+'/>';
+  }
+  const sample = (count,fn) => Array.from({length:count+1},(_,i)=>fn(i/count));
+  // Boundary of |uv| < b inside a normalized square. Sample each
+  // hyperbolic arc on a log scale so even the thin ends stay smooth.
+  function band(node,b) {
+    const tail = node ? sample(80,t => b**t) : [];
+    const xs = node ? [...tail.map(x=>-x), ...sample(24,t => b*(2*t-1)), ...tail.slice().reverse()]
+                    : sample(48,t => 1+2*t);
+    const top = xs.map(x => [x,Math.min(1,b/Math.abs(x))]);
+    const side = ([x,y]) => sample(20,t=>[x,y*(1-2*t)]);
+    return [...top, ...side(top[top.length-1]), ...top.slice().reverse().map(([x,y])=>[x,-y]),
+      ...side(top[0]).reverse()];
+  }
+  // At b = 1 (respectively 3) the entire first (second) square is shaded.
+  const boxes = [band(true,1),band(false,3)];
+  const outlines = map => boxes.map(points=>polygon(points,map,false)).join('');
+  const xyOutline = outlines(original);
+  const cubic = path('M'+sample(240,t=>{
+    const s=(2*t-1)*Math.sqrt(1.6), x=s*s-1;
+    return xy(x,s*x).map(round).join(' ');
+  }).join('L'),blue,2.9);
+  const imagePoint = (p,map) => dot(...map(p,0),5.2,p===0?red:ink);
+  const windows = (map,regions) => regions.map(points=>polygon(points,map,true)).join('')
+    + (map===original ? xyOutline : outlines(map));
+  function render() {
+    const n = Math.round(2**Number(input.value)), b = 1/(a*a*Math.sqrt(n));
+    const regions = [band(true,b),band(false,b)];
+    const S = mobile ? 90 : 94;
+    const uv = (u,v) => [S*u,-S*v];
+    const percent = p => (100*p).toFixed(1)+'%';
+    const atNode = percent(b*(1-Math.log(b))), atSmooth = percent(b*Math.log(3)/2);
+    const left = label(0,-126,math('y² = x²(1 + x)'),ink,'eqn')
+      + line(-123,0,131,0,grid)+line(39,-107,39,107,grid)
+      + label(140,19,'x',muted)+label(24,-95,'y',muted)
+      + windows(original,regions)+cubic+imagePoint(0,original)+imagePoint(2,original);
+    const right = label(0,-126,'Node',red,'eqn') + label(2*S,-126,'Smooth point',ink,'eqn')
+      + windows(uv,regions)
+      + line(-S-6,0,3*S+7,0,muted,1)+line(0,-S-7,0,S+7,muted,1)
+      + label(3*S+15,20,'u',muted)+label(-15,-S-7,'v',muted)
+      + imagePoint(0,uv)+imagePoint(2,uv)
+      + label(-S,S+24,'−<tspan font-style="italic">a</tspan>',muted,'roman')+label(S,S+24,'a',muted)
+      + label(3*S,S+24,'3<tspan font-style="italic">a</tspan>',muted,'roman')
+      + label(0,147,atNode,blue,'eqn')
+      + label(2*S,147,atSmooth,blue,'eqn');
+    chart.innerHTML = mobile
+      ? group(204,146,left)+path('M210 261v24m-5 -6l5 6 5-6',muted,1.5)+group(116,434,right)
+      : group(140,149,left+label(0,147,'<tspan font-style="italic">K</tspan> &lt; 1/<tspan font-style="italic">n</tspan>',blue,'eqn'))
+        + path('M295 149h39m-7 -5l7 5 -7 5',muted,1.5)+group(454,149,right);
+    const value = 'n = '+n.toLocaleString('en-US');
+    output.textContent = value;
+    const summary = value+'. Shaded area at the node '+atNode+', at the smooth point '+atSmooth+'.';
+    chart.setAttribute('aria-label',summary);
+    input.setAttribute('aria-valuetext',summary);
+    input.style.setProperty('--p',100*(input.value-input.min)/(input.max-input.min)+'%');
+  }
+  function resize() {
+    const stacked = figure.clientWidth<555;
+    if (mobile===stacked) return;
+    mobile=stacked;
+    chart.setAttribute('viewBox',mobile?'0 0 420 598':'0 0 760 315');
+    render();
+  }
+  function playing(on) {
+    play.title = on ? 'Pause' : 'Play';
+    play.setAttribute('aria-label',play.title);
+    play.querySelector('path').setAttribute('d',on?'M4 3h4v14H4zM12 3h4v14h-4z':'M4 2l13 8-13 8z');
+  }
+  function stop() {
+    cancelAnimationFrame(frame);
+    frame=0;
+    playing(false);
+  }
+  play.onclick = () => {
+    if (frame) return stop();
+    const start = input.value===input.max ? Number(input.min) : Number(input.value);
+    const then = performance.now();
+    playing(true);
+    function tick(now) {
+      input.value = Math.min(Number(input.max),start+(now-then)/850);
+      render();
+      if (input.value===input.max) stop();
+      else frame=requestAnimationFrame(tick);
+    }
+    frame=requestAnimationFrame(tick);
+  };
+  input.oninput = () => { stop(); render(); };
+  figure.querySelector('.limit').onclick = () => { stop(); input.value=input.defaultValue; render(); };
+  figure.hidden=false;
+  resize();
+  new ResizeObserver(resize).observe(figure);
+}
+
+document.querySelectorAll('figure.cusp-blowup[data-step]').forEach(mount);
+document.querySelectorAll('#nodal-cubic').forEach(mountNode);
 })();

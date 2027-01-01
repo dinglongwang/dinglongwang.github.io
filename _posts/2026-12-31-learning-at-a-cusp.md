@@ -66,7 +66,7 @@ The numerator is the log discrepancy. The factor of two in the denominator comes
 ## Three point blowups
 
 <link rel="stylesheet" href="{{ '/assets/css/cusp-blowups.css' | relative_url }}">
-<script defer src="{{ '/assets/js/cusp-blowups.js' | relative_url }}"></script>
+<script defer src="{{ '/assets/js/cusp-blowups.js' | relative_url }}?v=2"></script>
 <noscript><img src="{{ '/assets/learning-at-a-cusp.svg' | relative_url }}" alt="Three blowups turn the cusp into a smooth curve tangent to the exceptional line, then a triple point, then three separate crossings."></noscript>
 
 The blowup parametrizes pairs $$(p,\ell)$$ where $$\ell$$ is a line through the origin and $$p\in\ell$$. Away from the origin the line is unique. At the origin every direction is possible. This whole family of directions is the **exceptional curve** $$E\simeq\mathbb{RP}^1$$.
@@ -195,6 +195,34 @@ $$
 on this event. Since $$\sqrt n\,\bar Z_n$$ is standard normal, we can make the event arbitrarily likely by choosing $$M$$ large. The posterior thus concentrates at the tip in probability.
 
 The posterior *density ratio* at the origin and $$(1,1)$$ stays equal to the prior density ratio for every sample size. It is the ratio of the *masses of their neighborhoods* that changes. The third exceptional curve tells us by exactly what power of $$n$$.
+
+## What if the RLCTs agree?
+{: #node}
+
+Can the posterior still favor a singular point? In the same Gaussian model, replace $$f$$ by $$g=y^2-x^2(1+x)$$. The two branches of this nodal cubic have distinct tangents $$y=\pm x$$ at the origin. We can straighten both at once by taking
+
+$$
+u=y+x\sqrt{1+x},\qquad v=y-x\sqrt{1+x}.
+$$
+
+The Jacobian determinant at the origin is $$2$$. Since $$g=uv$$, the loss is already a monomial, $$K=u^2v^2$$. No blowup is needed.
+
+Take two squares of side $$2a$$ in the $$(u,v)$$ plane, centered at the node $$(0,0)$$ and the smooth point $$(2a,0)$$, with $$a=1/4$$. How much of each square satisfies $$K<1/n$$?
+
+{% include nodal-cubic.html %}
+
+Write $$\delta=n^{-1/2}\le a^2$$. In the square around the smooth point the shaded area is $$2\delta\int_a^{3a}du/u=2\delta\log 3$$. At the node it is
+
+$$
+4\int_0^a\min\left(a,\frac{\delta}{u}\right)du
+=4\delta\left(1+\log\frac{a^2}{\delta}\right).
+$$
+
+Where does the logarithm come from? Each strip $$b<u<2b$$ between $$\delta/a$$ and $$a$$ contributes the same area $$2\delta\log 2$$. Halving the width doubles the height. Each time we quadruple $$n$$, one more such strip fits.
+
+A smooth change of coordinates and a smooth positive prior preserve these orders. In [singular learning theory](https://www.jmlr.org/papers/volume14/watanabe13a/watanabe13a.pdf#page=8), we write the order of this local prior mass as $$n^{-\lambda}(\log n)^{m-1}$$. At the smooth point only $$v$$ vanishes, giving $$(\lambda,m)=(1/2,1)$$. At the node both coordinates contribute a pole at $$s=1/2$$ to the integral of $$K^{-s}$$, giving $$(\lambda,m)=(1/2,2)$$.
+
+On the event $$\lvert\sqrt n\,\bar Z_n\rvert\le M$$, the same argument as above bounds the posterior mass outside any fixed neighborhood of the node by $$O(1/\log n)$$. At the cusp, a smaller RLCT attracts the posterior. At the node, **multiplicity breaks the tie**.
 
 ---
 
