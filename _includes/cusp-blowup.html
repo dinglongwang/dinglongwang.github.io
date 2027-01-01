@@ -1,0 +1,16 @@
+<figure class="cusp-blowup" id="blowup-{{ include.step }}" data-step="{{ include.step }}" aria-label="{{ include.label }}">
+  <div class="modes" role="group" aria-label="View for blowup {{ include.step }}" hidden>
+    <button type="button" aria-pressed="true">Exceptional curve</button>
+    <button type="button" aria-pressed="false">Strict transform</button>
+  </div>
+  <svg class="chart" role="img" aria-label="{{ include.label }}" viewBox="0 0 760 352"></svg>
+  <figcaption>{{ include.caption }}</figcaption>
+  <div class="tools" hidden>
+    <button class="play" type="button" aria-label="Play" title="Play">
+      <svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true"><path d="M4 2l13 8-13 8z"/></svg>
+    </button>
+    <input type="range" min="-100" max="100" step="1" value="70" aria-label="Curve parameter q for blowup {{ include.step }}">
+    <output aria-hidden="true">q = 0.70</output>
+    <button class="limit" type="button" title="Take the limit as q tends to zero">Limit</button>
+  </div>
+</figure>

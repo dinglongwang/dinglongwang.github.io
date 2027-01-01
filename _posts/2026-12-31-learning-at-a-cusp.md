@@ -13,7 +13,7 @@ $$
 
 Every point on the cusp $$C=\{y^2=x^3\}$$ gives exactly the right distribution. In fact, for *any* data set, the likelihood at the origin is identical to the likelihood at $$(1,1)$$. Why, then, should a Bayesian posterior concentrate at the origin?
 
-The answer has to do with the volume of parameters that give *nearly* the right distribution. We can compute the difference between the two points quite explicitly. The interesting part of the calculation comes **two blowups after the curve has already become smooth**.
+The answer has to do with the volume of parameters that give *nearly* the right distribution. We can compute the difference between the two points quite explicitly. The interesting part of the calculation comes **two blowups after the strict transform of the cusp has become smooth**.
 
 ## How much room is there near a good fit?
 
@@ -49,7 +49,7 @@ $$
 
 where $$U$$ is a sufficiently small neighborhood of the origin. To compute it, we will keep track of two quantities for each divisor $$E$$ on a log resolution $$\pi$$. Let $$N_E$$ be the order of vanishing of $$f\circ\pi$$ and $$a_E$$ that of the Jacobian determinant of $$\pi$$.
 
-Once the total transform has simple normal crossings, each component is locally a coordinate hyperplane. In a coordinate $$u$$ cutting out $$E$$, the corresponding factor in the integral is
+Once the reduced total transform has simple normal crossings, each component is locally a coordinate hyperplane. In a coordinate $$u$$ cutting out $$E$$, the corresponding factor in the integral is
 
 $$
 |u|^{a_E-2sN_E}\,du.
@@ -65,9 +65,13 @@ The numerator is the log discrepancy. The factor of two in the denominator comes
 
 ## Three point blowups
 
-![The cusp becomes a smooth curve tangent to the first exceptional line. A second blowup gives three concurrent lines. The third separates their intersections on the new exceptional line.](/assets/learning-at-a-cusp.svg)
+<link rel="stylesheet" href="{{ '/assets/css/cusp-blowups.css' | relative_url }}">
+<script defer src="{{ '/assets/js/cusp-blowups.js' | relative_url }}"></script>
+<noscript><img src="{{ '/assets/learning-at-a-cusp.svg' | relative_url }}" alt="Three blowups turn the cusp into a smooth curve tangent to the exceptional line, then a triple point, then three separate crossings."></noscript>
 
-*The strict transform is blue. The last panel shows the three points on the exceptional projective line, including the point at infinity.*
+The blowup parametrizes pairs $$(p,\ell)$$ where $$\ell$$ is a line through the origin and $$p\in\ell$$. Away from the origin the line is unique. At the origin every direction is possible. This whole family of directions is the **exceptional curve** $$E\simeq\mathbb{RP}^1$$.
+
+The **strict transform** of a curve is the closure of its lift away from the origin. It meets $$E$$ only in the limiting directions of that curve.
 
 ### 1. A tangency
 
@@ -80,7 +84,23 @@ dx\wedge dy&=u\,du\wedge dv.
 \end{aligned}
 $$
 
-The exceptional curve $$E_1$$ has $$(N_1,a_1)=(2,1)$$. The strict transform $$u=v^2$$ is smooth, but its tangent at the origin is precisely $$E_1=\{u=0\}$$. In the other chart, $$x=uv,\ y=v$$, the factor $$1-u^3v$$ in $$f=v^2(1-u^3v)$$ is a unit along the exceptional curve.
+Approach the origin along $$y=mx$$. The lifted point $$(u,v)=(x,m)$$ tends to $$(0,m)$$. Varying $$m$$ traces the whole line $$u=0$$ in this chart. Every point on it maps back to the origin.
+
+The factor $$u^2$$ tells us that this exceptional line occurs twice in the total transform. Dividing it out leaves the strict transform $$u=v^2$$.
+
+{% include cusp-blowup.html step=1 label="Lifting the cusp to a parabola tangent to the exceptional line" caption="Keep <i>u</i> = <i>x</i>. The slope <i>y/x</i> of the dashed line becomes the vertical coordinate <i>v</i>." %}
+
+The strict transform $$C_1=\{u=v^2\}$$ is smooth because $$v$$ is a local coordinate on it, even at the origin. **One blowup resolves the cusp as a curve.**
+
+For the integral we need a **log resolution** of the pair $$(\mathbb A^2,C)$$. The total transform is $$C_1+2E_1$$. Forgetting multiplicities gives the *reduced total transform*
+
+$$
+C_1\cup E_1=\{u(v^2-u)=0\}.
+$$
+
+Both components are smooth, but they share the tangent line $$u=0$$ at the origin. We cannot choose local coordinates in which they are the two coordinate axes.
+
+The exceptional curve $$E_1$$ has $$(N_1,a_1)=(2,1)$$. In the other chart, $$x=uv,\ y=v$$, the factor $$1-u^3v$$ in $$f=v^2(1-u^3v)$$ is a unit along the exceptional curve.
 
 ### 2. A triple point
 
@@ -93,9 +113,11 @@ dx\wedge dy&=st^2\,ds\wedge dt.
 \end{aligned}
 $$
 
+{% include cusp-blowup.html step=2 label="Blowing up the tangency to obtain a triple point" caption="Keep <i>t</i> = <i>v</i>. The reciprocal slope <i>u/v</i> becomes the horizontal coordinate <i>s</i>." %}
+
 The new exceptional curve $$E_2=\{t=0\}$$ has $$(N_2,a_2)=(3,2)$$. The old exceptional curve and the cusp now have strict transforms $$s=0$$ and $$t=s$$, respectively.
 
-All three lines meet transversely in pairs. It is tempting to stop here. But on a surface there are only two coordinate axes, and we have three lines through one point. In particular, we cannot test integrability one coordinate at a time yet.
+The three lines now meet transversely in pairs, but all three pass through the same point. On a surface, at most two components of a simple normal crossings divisor can pass through any point.
 
 ### 3. Three distinct directions
 
@@ -114,7 +136,11 @@ dx\wedge dy&=r^4z^2\,dr\wedge dz.
 \end{aligned}
 $$
 
-On the new exceptional curve $$E_3=\{r=0\}$$, the coordinate $$z=t/s$$ records a slope. The three lines through the old triple point meet $$E_3$$ at $$0,1,\infty$$. The complementary chart $$t=r,\ s=rw$$ covers the last point. There $$f=r^6w^2(1-w)$$ and the absolute Jacobian is $$\lvert r\rvert^4\lvert w\rvert$$. We now have simple normal crossings.
+On the new exceptional curve $$E_3=\{r=0\}$$, the coordinate $$z=t/s$$ records a slope. The three lines through the old triple point meet $$E_3$$ at $$0,1,\infty$$. The complementary chart $$t=r,\ s=rw$$ covers the last point. There $$f=r^6w^2(1-w)$$ and the absolute Jacobian is $$\lvert r\rvert^4\lvert w\rvert$$. This gives the desired log resolution. The reduced total transform is still singular at each crossing, where its local equation is $$ab=0$$ in suitable coordinates. The pullback of $$f$$ is now a monomial in those coordinates times a unit, so we can test integrability one variable at a time.
+
+To draw all three points in one chart, use $$h=t/(s+t)$$ and $$\rho=s+t$$. Then $$(s,t)=((1-h)\rho,h\rho)$$, so the entire line $$\rho=0$$ maps to the triple point.
+
+{% include cusp-blowup.html step=3 label="Separating the three tangent directions on the third exceptional line" caption="Set <i>ρ</i> = <i>s</i> + <i>t</i>. The slopes 0, 1, ∞ give <i>h</i> = 0, ½, 1 on <i>E</i>₃." %}
 
 One can read the new orders directly from the triple point. The three multiplicities add up to $$2+3+1=6$$. The two old Jacobian orders contribute $$1+2$$, and the point blowup itself contributes one more, giving $$4$$.
 
