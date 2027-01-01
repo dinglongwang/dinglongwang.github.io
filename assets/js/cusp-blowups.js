@@ -32,9 +32,9 @@ function plot(j,q,source){
  const T=(...args)=>marks+=label(...args);
  const [px,py]=[[a*q*q,-a*q**3],[a*q*q,-a*q],[a*q,-a*q],[0,-a*q]][j];
  if(j<2){
-   L(-105,0,207,0,'#c6cbc1');
+   L(-105,0,207,0,'var(--axis, #c6cbc1)');
    T(216,6,j?'u':'x',muted);
-   if(j===0){L(0,-116,0,116,'#c6cbc1');T(-14,-106,'y',muted)}
+   if(j===0){L(0,-116,0,116,'var(--axis, #c6cbc1)');T(-14,-106,'y',muted)}
    else {L(0,-116,0,116,older,2.4);T(-21,-97,'E₁',older);T(-15,112,'v',muted)}
    // The cusp and parabola are exact polynomial Bézier arcs.
    const b=1.04;
@@ -121,7 +121,7 @@ function directionDiagram(k, m, radius, extent, mobile) {
   const coords = p => '(' + p.map(num).join(', ') + ')';
   // Use the same origins and scales as in the strict-transform view.
   const axes = (x,y,offset,vertical=0) =>
-    line(-156-offset,0,156-offset,0,'#c6cbc1') + line(vertical,-116,vertical,116,'#c6cbc1') +
+    line(-156-offset,0,156-offset,0,'var(--axis, #c6cbc1)') + line(vertical,-116,vertical,116,'var(--axis, #c6cbc1)') +
     label(160-offset,21,x,muted) + label(vertical-16,110,y,muted);
   const leftOrigin = k < 2 ? -47 : 0, rightOrigin = k === 0 ? -47 : 0;
   function ray(d, color, width, dash='') {
@@ -139,7 +139,7 @@ function directionDiagram(k, m, radius, extent, mobile) {
     for (let i=0; i<=12; i++) {
       const d = lo + (hi-lo)*i/12;
       if (d > extent+1e-6) break;
-      left += ray(d,'#dcbeb3',1.1);
+      left += ray(d,'var(--fan, #dcbeb3)',1.1);
       right += dot(...E(d),3.6,red);
     }
   }
@@ -278,7 +278,7 @@ function mountNode(figure) {
   const a = 1/4, scale = 138;
   const chart = figure.querySelector('.chart'), input = figure.querySelector('input');
   const play = figure.querySelector('.play'), output = figure.querySelector('output');
-  const grid = '#b9bfb5';
+  const grid = 'var(--axis, #b9bfb5)';
   let mobile, frame = 0;
   const xy = (x,y) => [39+scale*x, -scale*y];
   // Invert x sqrt(1+x) = (u-v)/2 on the branch containing zero.

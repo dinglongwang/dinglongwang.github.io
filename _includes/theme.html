@@ -1,0 +1,43 @@
+<meta name="theme-color" content="#fafaf8">
+<script>
+  // Set the palette before loading styles so navigation never flashes white.
+  (() => {
+    const root = document.documentElement;
+    const meta = document.querySelector('meta[name="theme-color"]');
+    const key = 'dinglongwang.theme';
+    const read = () => {
+      try { return localStorage.getItem(key); } catch { return null; }
+    };
+    function syncButton() {
+      const button = document.getElementById('theme-switch');
+      if (!button) return;
+      const dark = root.dataset.theme === 'dark';
+      button.setAttribute('aria-checked', String(dark));
+      button.title = dark ? 'Use light mode' : 'Use dark mode';
+    }
+    function apply(value) {
+      const dark = value === 'dark';
+      root.dataset.theme = dark ? 'dark' : 'light';
+      meta.content = dark ? '#1d1f23' : '#fafaf8';
+      syncButton();
+      window.dispatchEvent(new Event('site-theme-change'));
+    }
+    apply(read());
+    document.addEventListener('DOMContentLoaded', () => {
+      const button = document.getElementById('theme-switch');
+      if (!button) return;
+      syncButton();
+      button.hidden = false;
+      button.addEventListener('click', () => {
+        apply(root.dataset.theme === 'dark' ? 'light' : 'dark');
+        try { localStorage.setItem(key, root.dataset.theme); } catch {}
+      });
+    });
+    window.addEventListener('storage', event => {
+      if (event.key === key || event.key === null) apply(read());
+    });
+    window.addEventListener('pageshow', event => {
+      if (event.persisted) apply(read() || root.dataset.theme);
+    });
+  })();
+</script>

@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   {% seo %}
-  <meta name="theme-color" content="#f7f6f2">
-  <link rel="stylesheet" href="{{ '/assets/css/site.css' | relative_url }}">
+  {% include theme.html %}
+  <link rel="stylesheet" href="{{ '/assets/css/site.css' | relative_url }}?v=graphite-1">
   <link rel="stylesheet" href="{{ '/assets/css/atlas.css' | relative_url }}?v={{ site.time | date: '%s' }}">
   <script defer src="{{ '/assets/js/atlas-geometry.js' | relative_url }}"></script>
   <script type="module" src="{{ '/assets/js/atlas.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>

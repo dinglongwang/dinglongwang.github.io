@@ -12,10 +12,8 @@ export function createBlowupRenderer(host, onCameraChange = () => {}) {
   // browser does not need to composite a transparent WebGL drawing buffer.
   const renderer = new THREE.WebGLRenderer({ alpha: false, antialias: true, powerPreference: 'high-performance' });
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-  renderer.setClearColor(0xf7f6f2, 1);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.2;
   const canvas = renderer.domElement;
   canvas.className = 'webgl-surface';
   canvas.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;display:block;opacity:1;pointer-events:auto;touch-action:pan-y;';
@@ -37,19 +35,19 @@ export function createBlowupRenderer(host, onCameraChange = () => {}) {
   fill.position.set(-5, -3, -2); lights.add(fill);
 
   const surfaceMaterial = new THREE.MeshPhysicalMaterial({
-    color: 0xe4e9ef, roughness: .39, metalness: .045,
+    roughness: .39, metalness: .045,
     clearcoat: .4, clearcoatRoughness: .35,
     side: THREE.DoubleSide, transparent: true, opacity: .92,
     depthWrite: true, polygonOffset: true, polygonOffsetFactor: 1,
     polygonOffsetUnits: 1
   });
-  const gridMaterial = new THREE.LineBasicMaterial({ color: 0x61758c, transparent: true, opacity: .34, depthWrite: false });
-  const edgeMaterial = new THREE.LineBasicMaterial({ color: 0x9aabc1, transparent: true, opacity: .62, depthWrite: false });
-  const curveMaterial = new THREE.MeshStandardMaterial({ color: 0xa94431, roughness: .32, metalness: .15 });
-  const exceptionalMaterial = new THREE.MeshStandardMaterial({ color: 0x204ee9, roughness: .2, metalness: .2, emissive: 0x092172, emissiveIntensity: .14 });
-  const pointMaterial = new THREE.MeshBasicMaterial({ color: 0x244fdf, side: THREE.DoubleSide, depthTest: false, depthWrite: false, toneMapped: false });
-  const planeMaterial = new THREE.MeshStandardMaterial({ color: 0xf2f1ed, roughness: .95, transparent: true, opacity: .78, side: THREE.DoubleSide });
-  const baseCurveMaterial = new THREE.MeshStandardMaterial({ color: 0x535b69, roughness: .5, transparent: true, opacity: .68 });
+  const gridMaterial = new THREE.LineBasicMaterial({ transparent: true, opacity: .34, depthWrite: false });
+  const edgeMaterial = new THREE.LineBasicMaterial({ transparent: true, opacity: .62, depthWrite: false });
+  const curveMaterial = new THREE.MeshStandardMaterial({ roughness: .32, metalness: .15 });
+  const exceptionalMaterial = new THREE.MeshStandardMaterial({ roughness: .2, metalness: .2 });
+  const pointMaterial = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, depthTest: false, depthWrite: false, toneMapped: false });
+  const planeMaterial = new THREE.MeshStandardMaterial({ roughness: .95, transparent: true, opacity: .78, side: THREE.DoubleSide });
+  const baseCurveMaterial = new THREE.MeshStandardMaterial({ roughness: .5, transparent: true, opacity: .68 });
 
   let width = 0, height = 0, progress = 0, chart = 'x', sample = null;
   let orbitYaw = 0, orbitPitch = 0, orbitDistance = 1;
@@ -168,7 +166,7 @@ export function createBlowupRenderer(host, onCameraChange = () => {}) {
   }
   const baseGridGeometry = new THREE.BufferGeometry();
   baseGridGeometry.setAttribute('position', new THREE.Float32BufferAttribute(baseGridData, 3));
-  const baseGridMaterial = new THREE.LineBasicMaterial({ color: 0xb6bec7, transparent: true, opacity: .43 });
+  const baseGridMaterial = new THREE.LineBasicMaterial({ transparent: true, opacity: .43 });
   const baseGrid = new THREE.LineSegments(baseGridGeometry, baseGridMaterial);scene.add(baseGrid);
 
   // Small unlit discs read as annotations, not shiny beads.
@@ -181,8 +179,34 @@ export function createBlowupRenderer(host, onCameraChange = () => {}) {
   const sampleMarker=marker(.018);sampleMarker.visible=false;
   const flatMarkers=[...branchMarkers,nodeMarker,sampleMarker];
   const guideGeometry = new THREE.BufferGeometry();guideGeometry.setAttribute('position',new THREE.BufferAttribute(new Float32Array(4*3),3));
-  const guideMaterial = new THREE.LineDashedMaterial({color:0x596e9e,transparent:true,opacity:.45,dashSize:.06,gapSize:.045});
+  const guideMaterial = new THREE.LineDashedMaterial({transparent:true,opacity:.45,dashSize:.06,gapSize:.045});
   const guides = new THREE.LineSegments(guideGeometry,guideMaterial);guides.frustumCulled=false;scene.add(guides);
+
+  // Repaint in place. Changing the palette preserves orbit, zoom and chart.
+  function updatePalette() {
+    const css = getComputedStyle(host);
+    const color = name => css.getPropertyValue(name).trim();
+    const dark = document.documentElement.dataset.theme === 'dark';
+    renderer.setClearColor(color('--paper'), 1);
+    renderer.toneMappingExposure = dark ? .86 : 1.2;
+    surfaceMaterial.color.setHex(dark ? 0x373c46 : 0xe7e8eb);
+    surfaceMaterial.clearcoat = dark ? .09 : .4;
+    surfaceMaterial.roughness = dark ? .65 : .39;
+    gridMaterial.color.setHex(dark ? 0x8f9ba9 : 0x61758c);
+    edgeMaterial.color.setHex(dark ? 0x9dabb9 : 0x9aabc1);
+    planeMaterial.color.setHex(dark ? 0x26292f : 0xf3f3f0);
+    baseGridMaterial.color.setHex(dark ? 0x626b78 : 0xb6bec7);
+    baseCurveMaterial.color.setHex(dark ? 0xc5cbd5 : 0x535b69);
+    curveMaterial.color.set(color('--red'));
+    exceptionalMaterial.color.set(color('--blue'));
+    pointMaterial.color.set(color('--blue'));
+    guideMaterial.color.set(color('--blue'));
+    curveMaterial.emissive.copy(curveMaterial.color);
+    exceptionalMaterial.emissive.copy(exceptionalMaterial.color);
+    curveMaterial.emissiveIntensity = dark ? .33 : .02;
+    exceptionalMaterial.emissiveIntensity = dark ? .38 : .05;
+  }
+  updatePalette();
 
   function fillSegments(samples, geometry) {
     const arr = geometry.attributes.position.array; let k=0;
@@ -282,7 +306,7 @@ export function createBlowupRenderer(host, onCameraChange = () => {}) {
   events.forEach(([name,fn])=>{canvas.addEventListener(name,fn,{passive:!['wheel','keydown'].includes(name)});callbacks.push(()=>canvas.removeEventListener(name,fn));});
   function dispose(){if(disposed)return;disposed=true;callbacks.forEach(f=>f());scene.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){(Array.isArray(o.material)?o.material:[o.material]).forEach(m=>m.dispose());}});renderer.dispose();canvas.remove();}
   return {
-    resize,render,project,canvas,
+    resize,render,project,canvas,updatePalette,
     projectBase:(x,y)=>projectVector(V(3.2,y,x)),
     projectSurface:(u,v)=>projectVector(displaced(u,v)),
     projectExceptional:u=>projectVector(displaced(u,0)),

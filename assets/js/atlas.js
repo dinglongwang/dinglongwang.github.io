@@ -1,4 +1,4 @@
-import { createBlowupRenderer } from './atlas-webgl.js?v=20261202-opaque';
+import { createBlowupRenderer } from './atlas-webgl.js?v=graphite-1';
 
 const G = window.AtlasGeometry;
 const $ = id => document.getElementById(id);
@@ -37,15 +37,16 @@ function drawLabels() {
   if(sceneLabels.hidden)sceneLabels.hidden=false;
 }
 function drawFallback() {
+  const colors = getComputedStyle(scene);
   ctx.clearRect(0,0,state.w,state.h);
   const unit=affine(1,0).x-affine(0,0).x,center=affine(0,0);
-  ctx.strokeStyle='#c7cec044';ctx.lineWidth=1;
+  ctx.strokeStyle=colors.getPropertyValue('--line').trim()+'88';ctx.lineWidth=1;
   for(let x=center.x%(unit/8);x<state.w;x+=unit/8){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,state.h);ctx.stroke();}
   for(let y=center.y%(unit/8);y<state.h;y+=unit/8){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(state.w,y);ctx.stroke();}
   ctx.beginPath();
   for(let i=0;i<=400;i++){const p=G.curve(-2+i/100),v=affine(p.x,p.y);i?ctx.lineTo(v.x,v.y):ctx.moveTo(v.x,v.y);}
-  ctx.strokeStyle='#b75643';ctx.lineWidth=2;ctx.stroke();
-  ctx.beginPath();ctx.arc(center.x,center.y,4,0,Math.PI*2);ctx.fillStyle='#244fdf';ctx.fill();
+  ctx.strokeStyle=colors.getPropertyValue('--red').trim();ctx.lineWidth=2;ctx.stroke();
+  ctx.beginPath();ctx.arc(center.x,center.y,4,0,Math.PI*2);ctx.fillStyle=colors.getPropertyValue('--blue').trim();ctx.fill();
 }
 function draw(now){
   if(!(state.w>0&&state.h>0))return;
@@ -72,6 +73,10 @@ function resize(){
   else{const dpr=Math.min(devicePixelRatio||1,2);canvas.width=Math.round(state.w*dpr);canvas.height=Math.round(state.h*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);}
   invalidate();
 }
+window.addEventListener('site-theme-change', () => {
+  webgl?.updatePalette();
+  invalidate();
+});
 new ResizeObserver(resize).observe(scene);
 function changePerspective(value){
   if(!webgl)return;
